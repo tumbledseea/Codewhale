@@ -25,6 +25,7 @@
   "AccountPreferencesNotLoaded": "Conta não carregada. Execute {command}. Sua chave do provedor continua funcionando.",
   "ComposerOversizedSubmitHeld": "Não enviado: esta mensagem excede {limit} caracteres e não pôde ser salva em um arquivo de texto colado ({error}). O texto completo continua no campo de entrada: reduza-o ou permita a gravação em .codewhale/pastes e pressione Enter novamente.",
   "ComposerOversizedSubmitHeldShort": "Não enviado: acima de {limit} caracteres; arquivo colado não salvo.",
+  "ComposerCommandTooLong": "O comando ultrapassa {limit} caracteres.",
   "CmdPluginOwnerReport": "Host de plugins:\n  Estado: {state}\n  Ferramentas ativas ({count}): {tools}",
   "CmdPluginOwnerActivating": "Ativando",
   "CmdPluginOwnerActive": "Ativo",

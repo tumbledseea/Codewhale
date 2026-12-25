@@ -1174,9 +1174,8 @@ pub enum MessageId {
     ClipboardNothingToPaste,
     ClipboardCopyFailed,
     ComposerOversizedSubmitHeld,
-    /// Short toast form of [`Self::ComposerOversizedSubmitHeld`]; the toast row
-    /// sheds clauses to fit, so the full text goes to the transcript instead.
     ComposerOversizedSubmitHeldShort,
+    ComposerCommandTooLong,
     KbContextMenu,
     KbPointerScroll,
     KbPointerClick,
@@ -4389,6 +4388,7 @@ pub const ALL_MESSAGE_IDS: &[MessageId] = &[
     MessageId::ClipboardCopyFailed,
     MessageId::ComposerOversizedSubmitHeld,
     MessageId::ComposerOversizedSubmitHeldShort,
+    MessageId::ComposerCommandTooLong,
     MessageId::KbContextMenu,
     MessageId::KbPointerScroll,
     MessageId::KbPointerClick,

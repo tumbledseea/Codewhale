@@ -25,6 +25,7 @@
   "AccountPreferencesNotLoaded": "Akun tidak dimuat. Jalankan {command}. Kunci penyedia tetap berfungsi.",
   "ComposerOversizedSubmitHeld": "Belum terkirim: pesan ini melebihi {limit} karakter dan tidak dapat disimpan sebagai berkas teks tempelan ({error}). Teks lengkap masih ada di kolom input: persingkat teks atau izinkan penulisan ke .codewhale/pastes, lalu tekan Enter lagi.",
   "ComposerOversizedSubmitHeldShort": "Belum terkirim: melebihi {limit} karakter; berkas tempelan tidak tersimpan.",
+  "ComposerCommandTooLong": "Perintah melebihi {limit} karakter.",
   "CmdPluginOwnerReport": "Host plugin:\n  Status: {state}\n  Alat aktif ({count}): {tools}",
   "CmdPluginOwnerActivating": "Sedang diaktifkan",
   "CmdPluginOwnerActive": "Aktif",

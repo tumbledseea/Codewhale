@@ -25,6 +25,7 @@
   "AccountPreferencesNotLoaded": "Konto nicht geladen. Führe {command} aus. Dein Anbieter-Schlüssel funktioniert weiter.",
   "ComposerOversizedSubmitHeld": "Nicht gesendet: Diese Nachricht enthält mehr als {limit} Zeichen und konnte nicht als Einfügedatei gespeichert werden ({error}). Der vollständige Text steht noch im Eingabefeld: Kürze ihn oder mache .codewhale/pastes beschreibbar und drücke dann erneut Enter.",
   "ComposerOversizedSubmitHeldShort": "Nicht gesendet: über {limit} Zeichen; Einfügedatei nicht gespeichert.",
+  "ComposerCommandTooLong": "Der Befehl hat mehr als {limit} Zeichen.",
   "CmdPluginOwnerReport": "Plugin-Host:\n  Status: {state}\n  Aktive Werkzeuge ({count}): {tools}",
   "CmdPluginOwnerActivating": "Wird aktiviert",
   "CmdPluginOwnerActive": "Aktiv",

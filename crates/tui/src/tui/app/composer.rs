@@ -753,11 +753,6 @@ impl App {
             self.insert_str_with_raw_mouse_recovery(&normalized, false);
         }
         self.paste_burst.clear_after_explicit_paste();
-        // Large pasted input stays editable and visible until submit. The
-        // submit-time safety net consolidates oversized composer content into
-        // an @paste-...md mention before dispatch, so no path silently
-        // truncates user input.
-        // self.consolidate_large_input_if_oversized(); // deferred to submit time
     }
 
     /// A file dragged onto the terminal arrives as a paste of its path. When
@@ -1752,15 +1747,7 @@ impl App {
             };
             self.cursor_position = char_count(&self.input);
         }
-        // Safety net: if any earlier path filled the buffer above the
-        // safety cap without going through `insert_paste_text`, fold it
-        // into a workspace paste file now (#553). Bracketed pastes hit
-        // the consolidation in `insert_paste_text` first, so the user
-        // sees the @mention in the composer before submission.
         if !self.consolidate_large_input_if_oversized() {
-            // The paste file could not be written. Never send a silently
-            // truncated prompt: the full text stays in the composer and the
-            // error explains why Enter did nothing.
             return None;
         }
         // If consolidation created a paste file, submit only the @-mention so
@@ -2003,19 +1990,53 @@ impl App {
                 == ComposerSubmitAction::SendQueuedNow
     }
 
-    /// Public wrapper around [`Self::consolidate_large_input`] that no-ops
-    /// when the current input fits inside the safety cap. Both the paste-
-    /// insert path (visible-before-submit) and the submit-time safety net
-    /// route through here, so the cap is enforced exactly once even when
-    /// both paths fire on the same buffer.
-    ///
-    /// Returns `false` when the input is oversized and could not be backed
-    /// up to a paste file; the composer then still holds the full text.
+    /// Hold oversized commands and back up oversized messages before submission.
     pub(crate) fn consolidate_large_input_if_oversized(&mut self) -> bool {
-        if char_count(&self.input) > MAX_SUBMITTED_INPUT_CHARS {
-            return self.consolidate_large_input();
+        let chars = char_count(&self.input);
+        if chars <= MAX_SUBMITTED_INPUT_CHARS {
+            return true;
         }
-        true
+        if self.input_is_command() {
+            let warning = self
+                .tr(MessageId::ComposerCommandTooLong)
+                .replace("{limit}", &MAX_SUBMITTED_INPUT_CHARS.to_string());
+            self.acknowledge_sticky_on_composer_activity();
+            self.retire_event_notices("oversized-command");
+            self.push_status_toast_record(
+                StatusToast::new(warning, StatusToastLevel::Warning, Some(8_000))
+                    .with_fallbacks(vec![format!("{chars} > {MAX_SUBMITTED_INPUT_CHARS}")])
+                    .for_event("oversized-command"),
+            );
+            return false;
+        }
+        self.consolidate_large_input()
+    }
+
+    fn input_is_command(&self) -> bool {
+        use codewhale_engine::command_catalog::CommandCatalog;
+
+        let input = self.input.trim_start();
+        if input.starts_with('!') {
+            return true;
+        }
+        let Some(name) = input
+            .split_whitespace()
+            .next()
+            .and_then(|word| word.strip_prefix('/'))
+        else {
+            return false;
+        };
+        if name.is_empty() || name.contains('/') {
+            return false;
+        }
+        crate::commands::CommandTable.answers_to(&name.to_ascii_lowercase())
+            || crate::commands::user_registry::with_registry_for_app(self, |registry| {
+                registry.get(name).is_some()
+            })
+            || self
+                .cached_skills
+                .iter()
+                .any(|(skill, _)| skill.eq_ignore_ascii_case(name))
     }
 
     /// When the composer input exceeds [`MAX_SUBMITTED_INPUT_CHARS`], write

@@ -1836,8 +1836,6 @@ pub(super) fn launch_submit_held(app: &mut App, protect_paste: bool, now: Instan
         app.handle_composer_enter(protect_paste, now);
         return true;
     }
-    // An oversized draft is backed up to a paste file now; if that fails the
-    // submit is held with the full text in the composer.
     !app.consolidate_large_input_if_oversized()
 }
 
@@ -1981,6 +1979,9 @@ async fn submit_decided_composer_input(
             && commands::pending_session_control_command(&app.input)
             && app.composer_enter_would_submit(protect_paste, now)
         {
+            if !app.consolidate_large_input_if_oversized() {
+                return Ok(false);
+            }
             let input = app.input.clone();
             return execute_command_input(terminal, app, engine_handle, config, &input).await;
         }
